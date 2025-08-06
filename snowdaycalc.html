@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Whitesboro Snow Day Calculator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+    html, body {
+      height: auto;
+      overflow-y: auto;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #0a2e4d, #164863);
+      color: #fff;
+      padding: 2rem;
+      max-width: 500px;
+      margin: auto;
+      border-radius: 1rem;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+      animation: fadeIn 1.2s ease-in-out;
+      position: relative;
+      overflow: visible;
+    }
+
+    #logo {
+      display: block;
+      margin: 0 auto 1rem auto;
+      width: 120px;
+      height: auto;
+      filter: drop-shadow(0 0 3px rgba(0,0,0,0.5));
+      position: relative;
+      z-index: 10;
+    }
+
+    h1 {
+      text-align: center;
+      color: #b0e0e6;
+      font-size: 2rem;
+      margin: 0;
+      position: relative;
+      z-index: 10;
+    }
+    h2 {
+      text-align: center;
+      color: #b0c4de;
+      font-weight: 400;
+      margin: 0 0 1rem 0;
+      position: relative;
+      z-index: 10;
+      font-size: 1.25rem;
+    }
+
+    label {
+      display: block;
+      margin-top: 1.2rem;
+      font-weight: bold;
+      position: relative;
+      z-index: 10;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.7rem;
+      margin-top: 0.3rem;
+      border: none;
+      border-radius: 0.5rem;
+      background: #2c2c2c;
+      color: white;
+      font-size: 1rem;
+      position: relative;
+      z-index: 10;
+    }
+
+    input:disabled {
+      background: #444;
+      color: #ccc;
+      cursor: not-allowed;
+    }
+
+    button {
+      margin-top: 1.8rem;
+      padding: 0.8rem;
+      width: 100%;
+      font-size: 1.1rem;
+      background-color: #4682b4;
+      border: none;
+      color: white;
+      font-weight: bold;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      position: relative;
+      z-index: 10;
+    }
+
+    button:hover {
+      background-color: #5fa8d3;
+    }
+
+    #result {
+      margin-top: 2rem;
+      font-weight: bold;
+      text-align: center;
+      font-size: 1.2rem;
+      color: #e0ffff;
+      animation: slideUp 0.8s ease-in-out;
+      position: relative;
+      z-index: 10;
+    }
+
+    #extraInfo {
+      margin-top: 1rem;
+      text-align: left;
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 1rem;
+      border-radius: 0.5rem;
+      position: relative;
+      z-index: 10;
+      white-space: pre-line;
+    }
+
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: #fff;
+      user-select: none;
+      pointer-events: none;
+      font-size: 1em;
+      animation-name: fall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      z-index: 5;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10px); opacity: 1; }
+      100% { transform: translateY(100vh); opacity: 0.7; }
+    }
+  </style>
+</head>
+<body>
+  <img id="logo" src="https://resources.finalsite.net/images/f_auto,q_auto,t_image_size_2/v1712067778/wboroorg/mlhzyytjsq5rcdqufara/WBORO_warrior_Wlogo_Copierblue_black.png" alt="Whitesboro W Logo" />
+
+  <h1>The Jarret Calculator</h1>
+  <h2>Whitesboro Central School</h2>
+
+  <label>Inches of Snow Overnight (11 PM - 5 AM):
+    <input type="number" id="snowOvernight" min="0" step="0.1" placeholder="e.g. 1.2" required />
+  </label>
+
+  <label>Inches of Snow During Commute (5 AM - 9 AM):
+    <input type="number" id="snowCommute" min="0" step="0.1" placeholder="e.g. 2.5" required />
+  </label>
+
+  <label>Wind Speed (mph):
+    <input type="number" id="windSpeed" min="0" step="0.1" placeholder="e.g. 10" required />
+  </label>
+
+  <label>Temperature (°F):
+    <input type="number" id="temperature" min="-50" max="50" step="0.1" placeholder="e.g. 28" required />
+  </label>
+
+  <label>Region Factor (fixed for Whitesboro):
+    <input type="number" id="regionFactor" value="0.2" disabled />
+  </label>
+
+  <label>Amount of Ice (0 = None, 1 = Dangerous):
+    <input type="number" id="iceFactor" min="0" max="1" step="0.01" placeholder="e.g. 0.1" required />
+  </label>
+
+  <button onclick="calculateSnowDay()">🎯 Predict My Snow Day</button>
+
+  <div id="result"></div>
+  <div id="extraInfo"></div>
+
+  <script>
+    function calculateSnowDay() {
+      const I_overnight = parseFloat(document.getElementById('snowOvernight').value);
+      const I_commute = parseFloat(document.getElementById('snowCommute').value);
+      const W = parseFloat(document.getElementById('windSpeed').value);
+      const T = parseFloat(document.getElementById('temperature').value);
+      const R = 0.2;  // fixed region factor for Whitesboro
+      const ice = parseFloat(document.getElementById('iceFactor').value);
+
+      if (isNaN(I_overnight) || isNaN(I_commute) || isNaN(W) || isNaN(T) || isNaN(ice)) {
+        alert("Please fill in all required fields.");
+        return;
+      }
+
+      const clampedTemp = Math.min(32, Math.max(T, -20));
+      const tempFactor = (32 - clampedTemp) * 0.3;
+
+      // Updated weights as requested
+      const snowFactor = (I_overnight * 2) + (I_commute * 4);
+      const iceFactor = ice * 10;
+      const windFactor = W * 0.5;
+
+      let score = snowFactor + windFactor + tempFactor + (R * 0.2) + iceFactor;
+
+      if (I_overnight === 0 && I_commute === 0 && ice === 0) {
+        score = Math.min(score, 1);
+      }
+
+      const maxScore = 30;
+      let percentage = Math.min(100, Math.max(0, (score / maxScore) * 100));
+
+      let prediction = '';
+      if (percentage < 5) prediction = '🚫 Very unlikely — no snow means no snow day.';
+      else if (percentage < 20) prediction = '📚 School will almost definitely stay open.';
+      else if (percentage < 35) prediction = '🕰️ Low chance of delay — probably a regular day.';
+      else if (percentage < 50) prediction = '⏳ 50/50 chance – maybe a delay.';
+      else if (percentage < 70) prediction = '🚧 Moderate chance of delay or early dismissal.';
+      else if (percentage < 85) prediction = '⚠️ High chance of delay or closure.';
+      else prediction = '❄️ Very likely snow day! Get the hot chocolate ready! ☕';
+
+      document.getElementById('result').innerHTML =
+        `Snow Day Chance: ${percentage.toFixed(1)}%<br>${prediction}`;
+
+      document.getElementById('extraInfo').innerHTML = `
+<strong>Detailed Breakdown:</strong><br>
+🌨️ Overnight Snow (2x): ${(I_overnight * 2).toFixed(2)}<br>
+🌨️ Commute Snow (4x): ${(I_commute * 4).toFixed(2)}<br>
+🌬️ Wind: ${windFactor.toFixed(2)}<br>
+🧊 Temp Boost: ${tempFactor.toFixed(2)}<br>
+🧊 Ice Factor (only boosts): ${iceFactor.toFixed(2)}<br>
+🗺️ Region: ${(R * 0.2).toFixed(2)}<br>
+<br>
+Raw Score: ${score.toFixed(2)}
+      `;
+    }
+
+    // Snowflake animation
+    const snowflakeCount = 30;
+    const snowflakeChars = ['❄️', '❅', '❆'];
+    function randomRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+    for (let i = 0; i < snowflakeCount; i++) {
+      const flake = document.createElement('div');
+      flake.classList.add('snowflake');
+      flake.style.left = `${randomRange(0, 100)}vw`;
+      flake.style.fontSize = `${randomRange(10, 24)}px`;
+      flake.style.animationDuration = `${randomRange(8, 15)}s`;
+      flake.style.animationDelay = `${randomRange(0, 15)}s`;
+      flake.textContent = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
+      document.body.appendChild(flake);
+    }
+  </script>
+</body>
+</html>
